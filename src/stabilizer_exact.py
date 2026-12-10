@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""TRINITY: HERRAMIENTA ESTABILIZADORES CUANTICOS -- entropia de entrelazamiento
+"""HERRAMIENTA ESTABILIZADORES CUANTICOS -- entropia de entrelazamiento
 exacta, sin floats, via el formalismo estabilizador (teorema de Gottesman-Knill).
 
 POR QUE ESTO Y NO "QISKIT EN GENERAL": la simulacion cuantica general (Qiskit,
-amplitudes complejas, Statevector) usa numpy complex128 -- viola la Regla R1
-de TRINITY (nunca floats) exactamente igual que lattice QCD viola el metodo
-para Yang-Mills (ver usecases/dominios.py, entrada 'yang_mills': "estocastico
-y aproximado, lo contrario exacto de la metodologia de TRINITY"). Verificado
+amplitudes complejas, Statevector) usa numpy complex128 -- viola nuestra regla
+de trabajo (nunca floats), igual que lattice QCD es estocastico y aproximado
+para Yang-Mills. Verificado
 directamente esta sesion: incluso un Hadamard de 1 qubit da 0.70710678...
 (aproximacion de 1/sqrt(2)), nunca exacto.
 
@@ -298,7 +297,7 @@ def codigo_shor():
     return generadores, n
 
 
-TRINITY_PROVIDE = {
+PROVIDE = {
     "dominio": "estabilizador_cuantico",
     "funciones": {
         "entropia_entrelazamiento_exacta": entropia_entrelazamiento_exacta,
@@ -321,7 +320,7 @@ if __name__ == "__main__":
         print(f"qiskit no disponible: {_ERROR_IMPORTACION}")
     else:
         print("=" * 70)
-        print("TRINITY: ESTABILIZADORES CUANTICOS - ENTROPIA EXACTA")
+        print("ESTABILIZADORES CUANTICOS - ENTROPIA EXACTA")
         print("=" * 70)
         print()
         print("GHZ_n, corte en el primer qubit (esperado: 1 para todo n>=2):")

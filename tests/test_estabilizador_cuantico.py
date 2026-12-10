@@ -7,7 +7,7 @@ from stabilizer_exact import (
     entropia_entrelazamiento_exacta, ghz_state, cluster_state_1d,
     circuito_clifford_aleatorio, verificar_cota_area_law, _rango_gf2,
     distancia_codigo_estabilizador, codigo_steane, codigo_5_qubits, codigo_shor,
-    TRINITY_PROVIDE,
+    PROVIDE,
 )
 from qiskit import QuantumCircuit
 from qiskit.quantum_info import Statevector, partial_trace, entropy
@@ -101,10 +101,10 @@ class TestDistanciaCodigoEstabilizador(unittest.TestCase):
             distancia_codigo_estabilizador(generadores, 2)
 
 
-class TestTrinityProvide(unittest.TestCase):
+class TestProvide(unittest.TestCase):
     def test_declara_dominio_y_funciones(self):
-        self.assertEqual(TRINITY_PROVIDE["dominio"], "estabilizador_cuantico")  # nombre historico del dominio
-        self.assertIn("entropia_entrelazamiento_exacta", TRINITY_PROVIDE["funciones"])
+        self.assertEqual(PROVIDE["dominio"], "estabilizador_cuantico")  # nombre historico del dominio
+        self.assertIn("entropia_entrelazamiento_exacta", PROVIDE["funciones"])
 
 
 if __name__ == "__main__":

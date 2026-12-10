@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """EXPERIMENTO: los generadores estabilizadores del estado cluster 1D
-(symbolica.plugins.estabilizador_cuantico.cluster_state_1d), medidos en
+(src/stabilizer_exact.py, cluster_state_1d), medidos en
 hardware cuantico real, para n=4.
 
 Esta NO es una entrada del registro de hallazgos (P-Lean/P/V/H/X) por la
@@ -16,7 +16,7 @@ estabilizado por n generadores, uno por qubit:
 Por definicion de estado estabilizador, K_i|psi> = |psi> para cada i, asi
 que <K_i> = 1 EXACTAMENTE para el estado ideal. Esta es la propiedad
 elemental sobre la que se apoya toda la maquinaria del Teorema de
-Gottesman-Knill usada en el resto de symbolica/plugins/estabilizador_cuantico.py
+Gottesman-Knill usada en el resto de src/stabilizer_exact.py
 y verificada en tests/test_estabilizador_cuantico.py; aqui no se prueba
 de nuevo -- se comprueba cuanto la respeta el hardware real.
 

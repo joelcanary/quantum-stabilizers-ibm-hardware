@@ -13,7 +13,7 @@ de un tipo distinto: cuanto se aleja una maquina real de lo que la
 matematica exacta predice, y cuanto se acerca (o no) un modelo de ruido
 construido con los datos publicos del fabricante.
 
-CIRCUITO: symbolica.plugins.estabilizador_cuantico.ghz_state(n) -- el mismo
+CIRCUITO: src/stabilizer_exact.py, ghz_state(n) -- el mismo
 circuito, sin modificar, que ya esta verificado en tests/test_estabilizador_cuantico.py
 contra la formula GF(2) de entropia de entrelazamiento.
 

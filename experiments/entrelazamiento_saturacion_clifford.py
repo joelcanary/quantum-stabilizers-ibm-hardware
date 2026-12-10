@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """EXPERIMENTO: a que profundidad satura el entrelazamiento en circuitos
 Clifford aleatorios? Investigacion exploratoria usando la herramienta exacta
-symbolica/plugins/estabilizador_cuantico.py (sesion 2026-07-27).
+src/stabilizer_exact.py (sesion 2026-07-27).
 
 PREGUNTA: para el modelo de circuito de circuito_clifford_aleatorio(n,
 profundidad) -- en cada paso, 50% puerta de 1 qubit (H/S/X/Y/Z al azar),
