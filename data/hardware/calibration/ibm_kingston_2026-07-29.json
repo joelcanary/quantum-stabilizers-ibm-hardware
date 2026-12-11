@@ -1,0 +1,685 @@
+{
+ "backend": "ibm_kingston",
+ "source": "IBM Quantum Platform, page of each job: 'View calibration history' -> 'At job execution start' -> Table view; the transpiled circuit from the job's Qasm tab. Read by hand on 2026-12-11 from the account that ran the jobs. Times are as the platform displays them (viewer's local time). Error rates are IBM's published values, not ours.",
+ "fields": {
+  "readout": "Readout assignment error",
+  "p0_given1": "Prob meas0 prep1",
+  "p1_given0": "Prob meas1 prep0",
+  "sx": "sqrt(x) (sx) error",
+  "measure": "MEASURE error",
+  "measure_2": "MEASURE_2 error",
+  "cz": "CZ error per coupled pair"
+ },
+ "snapshots": {
+  "A": {
+   "displayed": "7/29/26, 12:38 PM",
+   "qubits": {
+    "0": {
+     "readout": 0.02881,
+     "p0_given1": 0.05762,
+     "p1_given0": 0.0,
+     "sx": 0.0002318,
+     "measure": 0.02881,
+     "measure_2": 0.02148,
+     "T1_us": 309.57,
+     "T2_us": 340.41
+    },
+    "1": {
+     "readout": 0.2341,
+     "p0_given1": 0.46289,
+     "p1_given0": 0.00537,
+     "sx": 0.0001664,
+     "measure": 0.2341,
+     "measure_2": 0.1824,
+     "T1_us": 324.25,
+     "T2_us": 372.09
+    },
+    "2": {
+     "readout": 0.0105,
+     "p0_given1": 0.01221,
+     "p1_given0": 0.00879,
+     "sx": 0.0001513,
+     "measure": 0.0105,
+     "measure_2": 0.01074,
+     "T1_us": 198.46,
+     "T2_us": 96.86
+    },
+    "3": {
+     "readout": 0.004639,
+     "p0_given1": 0.00635,
+     "p1_given0": 0.00293,
+     "sx": 0.0003897,
+     "measure": 0.004639,
+     "measure_2": 0.07617,
+     "T1_us": 130.97,
+     "T2_us": 181.62
+    },
+    "4": {
+     "readout": 0.0105,
+     "p0_given1": 0.01221,
+     "p1_given0": 0.00879,
+     "sx": 0.0003475,
+     "measure": 0.0105,
+     "measure_2": 0.01221,
+     "T1_us": 217.72,
+     "T2_us": 45.0
+    },
+    "5": {
+     "readout": 0.007813,
+     "p0_given1": 0.0083,
+     "p1_given0": 0.00732,
+     "sx": 0.0004427,
+     "measure": 0.007813,
+     "measure_2": 0.0813,
+     "T1_us": 169.69,
+     "T2_us": 49.41
+    },
+    "6": {
+     "readout": 0.006592,
+     "p0_given1": 0.01221,
+     "p1_given0": 0.00098,
+     "sx": 0.0002739,
+     "measure": 0.006592,
+     "measure_2": 0.005859,
+     "T1_us": 227.19,
+     "T2_us": 100.13
+    },
+    "7": {
+     "readout": 0.02148,
+     "p0_given1": 0.02393,
+     "p1_given0": 0.01904,
+     "sx": 0.000355,
+     "measure": 0.02148,
+     "measure_2": 0.01465,
+     "T1_us": 87.75,
+     "T2_us": 45.34
+    }
+   },
+   "cz": {
+    "0_1": 0.001147,
+    "1_2": 0.001178,
+    "2_3": 0.001412,
+    "3_4": 0.002478,
+    "4_5": 0.002937,
+    "5_6": 0.003999,
+    "6_7": 0.009528
+   }
+  },
+  "B": {
+   "displayed": "7/29/26, 12:57 PM (identical values shown at 1:00, 1:04, 1:07, 1:22 and 1:31 PM)",
+   "qubits": {
+    "0": {
+     "readout": 0.02881,
+     "p0_given1": 0.05762,
+     "p1_given0": 0.0,
+     "sx": 0.0002318,
+     "measure": 0.02881,
+     "measure_2": 0.02148,
+     "T1_us": 328.48,
+     "T2_us": 337.85
+    },
+    "1": {
+     "readout": 0.2341,
+     "p0_given1": 0.46289,
+     "p1_given0": 0.00537,
+     "sx": 0.0001664,
+     "measure": 0.2341,
+     "measure_2": 0.1824,
+     "T1_us": 337.23,
+     "T2_us": 395.47
+    },
+    "2": {
+     "readout": 0.0105,
+     "p0_given1": 0.01221,
+     "p1_given0": 0.00879,
+     "sx": 0.0001513,
+     "measure": 0.0105,
+     "measure_2": 0.01074,
+     "T1_us": 312.13,
+     "T2_us": 121.27
+    },
+    "3": {
+     "readout": 0.004639,
+     "p0_given1": 0.00635,
+     "p1_given0": 0.00293,
+     "sx": 0.0003897,
+     "measure": 0.004639,
+     "measure_2": 0.07617,
+     "T1_us": 109.35,
+     "T2_us": 138.76
+    },
+    "4": {
+     "readout": 0.0105,
+     "p0_given1": 0.01221,
+     "p1_given0": 0.00879,
+     "sx": 0.0003475,
+     "measure": 0.0105,
+     "measure_2": 0.01221,
+     "T1_us": 159.64,
+     "T2_us": 41.84
+    },
+    "5": {
+     "readout": 0.007813,
+     "p0_given1": 0.0083,
+     "p1_given0": 0.00732,
+     "sx": 0.0004427,
+     "measure": 0.007813,
+     "measure_2": 0.0813,
+     "T1_us": 170.49,
+     "T2_us": 47.26
+    },
+    "6": {
+     "readout": 0.006592,
+     "p0_given1": 0.01221,
+     "p1_given0": 0.00098,
+     "sx": 0.0002739,
+     "measure": 0.006592,
+     "measure_2": 0.005859,
+     "T1_us": 196.5,
+     "T2_us": 91.81
+    },
+    "7": {
+     "readout": 0.02148,
+     "p0_given1": 0.02393,
+     "p1_given0": 0.01904,
+     "sx": 0.000355,
+     "measure": 0.02148,
+     "measure_2": 0.01465,
+     "T1_us": 89.16,
+     "T2_us": 33.8
+    }
+   },
+   "cz": {
+    "0_1": 0.001147,
+    "1_2": 0.001178,
+    "2_3": 0.001412,
+    "3_4": 0.002478,
+    "4_5": 0.002937,
+    "5_6": 0.003999,
+    "6_7": 0.009528
+   }
+  },
+  "C": {
+   "displayed": "7/29/26, 1:52 PM (identical values shown at 1:56, 1:57 and 1:58 PM)",
+   "qubits": {
+    "0": {
+     "readout": 0.02881,
+     "p0_given1": 0.05762,
+     "p1_given0": 0.0,
+     "sx": 0.0002052,
+     "measure": 0.02881,
+     "measure_2": 0.02148,
+     "T1_us": 328.48,
+     "T2_us": 337.85
+    },
+    "1": {
+     "readout": 0.2341,
+     "p0_given1": 0.46289,
+     "p1_given0": 0.00537,
+     "sx": 0.0001906,
+     "measure": 0.2341,
+     "measure_2": 0.1824,
+     "T1_us": 337.23,
+     "T2_us": 395.47
+    },
+    "2": {
+     "readout": 0.0105,
+     "p0_given1": 0.01221,
+     "p1_given0": 0.00879,
+     "sx": 0.0001313,
+     "measure": 0.0105,
+     "measure_2": 0.01074,
+     "T1_us": 312.13,
+     "T2_us": 121.27
+    },
+    "3": {
+     "readout": 0.004639,
+     "p0_given1": 0.00635,
+     "p1_given0": 0.00293,
+     "sx": 0.0005184,
+     "measure": 0.004639,
+     "measure_2": 0.07617,
+     "T1_us": 109.35,
+     "T2_us": 138.76
+    }
+   },
+   "cz": {
+    "0_1": 0.001147,
+    "1_2": 0.001178,
+    "2_3": 0.001412
+   }
+  },
+  "D": {
+   "displayed": "7/29/26, 2:38 PM",
+   "qubits": {
+    "118": {
+     "readout": 0.00293,
+     "p0_given1": 0.00439,
+     "p1_given0": 0.00146,
+     "sx": 0.0001737,
+     "measure": 0.00293,
+     "measure_2": 0.002441,
+     "T1_us": 287.58,
+     "T2_us": 152.97
+    },
+    "129": {
+     "readout": 0.003418,
+     "p0_given1": 0.00635,
+     "p1_given0": 0.0004883,
+     "sx": 0.0002523,
+     "measure": 0.003418,
+     "measure_2": 0.01196,
+     "T1_us": 247.72,
+     "T2_us": 137.21
+    },
+    "128": {
+     "readout": 0.00415,
+     "p0_given1": 0.00537,
+     "p1_given0": 0.00293,
+     "sx": 0.0002017,
+     "measure": 0.00415,
+     "measure_2": 0.001953,
+     "T1_us": 229.99,
+     "T2_us": 63.28
+    }
+   },
+   "cz": {
+    "118_129": 0.001523,
+    "129_128": 0.001648
+   },
+   "chip": {
+    "qubits": 156,
+    "median_readout_error": 0.009033,
+    "qubits_with_readout_error_above_0.10": 8,
+    "qubit_1_readout_error": 0.2341,
+    "qubit_1_p0_given1": 0.46289
+   }
+  }
+ },
+ "jobs": [
+  {
+   "job_id": "d9kuc78ii2cc73egnv4g",
+   "circuit": "GHZ(3)",
+   "calibration_snapshot": "A",
+   "calibration_displayed": "7/29/26, 12:38 PM",
+   "physical_qubits": [
+    0,
+    1,
+    2
+   ],
+   "measure_map": {
+    "meas[0]": 0,
+    "meas[1]": 1,
+    "meas[2]": 2
+   },
+   "transpiled_gates": {
+    "sx": {
+     "0": 1,
+     "1": 2,
+     "2": 2
+    },
+    "cz": [
+     "0_1",
+     "1_2"
+    ]
+   }
+  },
+  {
+   "job_id": "d9kukujhdfks73ck7g0g",
+   "circuit": "GHZ(3)",
+   "calibration_snapshot": "B",
+   "calibration_displayed": "7/29/26, 12:57 PM",
+   "physical_qubits": [
+    0,
+    1,
+    2
+   ],
+   "measure_map": {
+    "meas[0]": 0,
+    "meas[1]": 1,
+    "meas[2]": 2
+   },
+   "transpiled_gates": {
+    "sx": {
+     "0": 1,
+     "1": 2,
+     "2": 2
+    },
+    "cz": [
+     "0_1",
+     "1_2"
+    ]
+   }
+  },
+  {
+   "job_id": "d9kul9bjf64c739iolog",
+   "circuit": "GHZ(3)",
+   "calibration_snapshot": "B",
+   "calibration_displayed": "7/29/26, 12:57 PM",
+   "physical_qubits": [
+    0,
+    1,
+    2
+   ],
+   "measure_map": {
+    "meas[0]": 0,
+    "meas[1]": 1,
+    "meas[2]": 2
+   },
+   "transpiled_gates": {
+    "sx": {
+     "0": 1,
+     "1": 2,
+     "2": 2
+    },
+    "cz": [
+     "0_1",
+     "1_2"
+    ]
+   }
+  },
+  {
+   "job_id": "d9kumsqbr2fc73e7tsvg",
+   "circuit": "GHZ(4)",
+   "calibration_snapshot": "B",
+   "calibration_displayed": "7/29/26, 12:57 PM",
+   "physical_qubits": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "measure_map": {
+    "meas[0]": 0,
+    "meas[1]": 1,
+    "meas[2]": 2,
+    "meas[3]": 3
+   },
+   "transpiled_gates": {
+    "sx": {
+     "0": 1,
+     "1": 2,
+     "2": 2,
+     "3": 2
+    },
+    "cz": [
+     "0_1",
+     "1_2",
+     "2_3"
+    ]
+   }
+  },
+  {
+   "job_id": "d9kuolabr2fc73e7tvf0",
+   "circuit": "GHZ(5)",
+   "calibration_snapshot": "B",
+   "calibration_displayed": "7/29/26, 12:57 PM",
+   "physical_qubits": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "measure_map": {
+    "meas[0]": 0,
+    "meas[1]": 1,
+    "meas[2]": 2,
+    "meas[3]": 3,
+    "meas[4]": 4
+   },
+   "transpiled_gates": {
+    "sx": {
+     "0": 1,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "4": 2
+    },
+    "cz": [
+     "0_1",
+     "1_2",
+     "2_3",
+     "3_4"
+    ]
+   }
+  },
+  {
+   "job_id": "d9kv0tibr2fc73e7udjg",
+   "circuit": "GHZ(6)",
+   "calibration_snapshot": "B",
+   "calibration_displayed": "7/29/26, 12:57 PM",
+   "physical_qubits": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "measure_map": {
+    "meas[0]": 0,
+    "meas[1]": 1,
+    "meas[2]": 2,
+    "meas[3]": 3,
+    "meas[4]": 4,
+    "meas[5]": 5
+   },
+   "transpiled_gates": {
+    "sx": {
+     "0": 1,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "4": 2,
+     "5": 2
+    },
+    "cz": [
+     "0_1",
+     "1_2",
+     "2_3",
+     "3_4",
+     "4_5"
+    ]
+   }
+  },
+  {
+   "job_id": "d9kv4ojjf64c739ipdgg",
+   "circuit": "GHZ(7)",
+   "calibration_snapshot": "B",
+   "calibration_displayed": "7/29/26, 12:57 PM",
+   "physical_qubits": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "measure_map": {
+    "meas[0]": 0,
+    "meas[1]": 1,
+    "meas[2]": 2,
+    "meas[3]": 3,
+    "meas[4]": 4,
+    "meas[5]": 5,
+    "meas[6]": 6
+   },
+   "transpiled_gates": {
+    "sx": {
+     "0": 1,
+     "1": 2,
+     "2": 2,
+     "3": 2,
+     "4": 2,
+     "5": 2,
+     "6": 2
+    },
+    "cz": [
+     "0_1",
+     "1_2",
+     "2_3",
+     "3_4",
+     "4_5",
+     "5_6"
+    ]
+   }
+  },
+  {
+   "job_id": "d9kveiibr2fc73e7v8k0",
+   "circuit": "cluster(4) K0",
+   "calibration_snapshot": "C",
+   "calibration_displayed": "7/29/26, 1:52 PM",
+   "physical_qubits": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "measure_map": {
+    "meas[0]": 0,
+    "meas[1]": 1,
+    "meas[2]": 2,
+    "meas[3]": 3
+   },
+   "transpiled_gates": {
+    "sx": {
+     "0": 2,
+     "1": 1,
+     "2": 1,
+     "3": 1
+    },
+    "cz": [
+     "0_1",
+     "1_2",
+     "2_3"
+    ],
+    "basis_change": "H on physical qubit 0 after the CZ chain"
+   }
+  },
+  {
+   "job_id": "d9kvfcibr2fc73e7vacg",
+   "circuit": "cluster(4) K1",
+   "calibration_snapshot": "C",
+   "calibration_displayed": "7/29/26, 1:52 PM",
+   "physical_qubits": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "measure_map": {
+    "meas[0]": 0,
+    "meas[1]": 1,
+    "meas[2]": 2,
+    "meas[3]": 3
+   },
+   "transpiled_gates": {
+    "sx": {
+     "0": 1,
+     "1": 2,
+     "2": 1,
+     "3": 1
+    },
+    "cz": [
+     "0_1",
+     "1_2",
+     "2_3"
+    ],
+    "basis_change": "H on physical qubit 1 after the CZ chain"
+   }
+  },
+  {
+   "job_id": "d9kvgr0ii2cc73egprug",
+   "circuit": "cluster(4) K2",
+   "calibration_snapshot": "C",
+   "calibration_displayed": "7/29/26, 1:52 PM",
+   "physical_qubits": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "measure_map": {
+    "meas[0]": 0,
+    "meas[1]": 1,
+    "meas[2]": 2,
+    "meas[3]": 3
+   },
+   "transpiled_gates": {
+    "sx": {
+     "0": 1,
+     "1": 1,
+     "2": 2,
+     "3": 1
+    },
+    "cz": [
+     "0_1",
+     "1_2",
+     "2_3"
+    ],
+    "basis_change": "H on physical qubit 2 after the CZ chain"
+   }
+  },
+  {
+   "job_id": "d9kvhg0ii2cc73egpsvg",
+   "circuit": "cluster(4) K3",
+   "calibration_snapshot": "C",
+   "calibration_displayed": "7/29/26, 1:52 PM",
+   "physical_qubits": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "measure_map": {
+    "meas[0]": 0,
+    "meas[1]": 1,
+    "meas[2]": 2,
+    "meas[3]": 3
+   },
+   "transpiled_gates": {
+    "sx": {
+     "0": 1,
+     "1": 1,
+     "2": 1,
+     "3": 2
+    },
+    "cz": [
+     "0_1",
+     "1_2",
+     "2_3"
+    ],
+    "basis_change": "H on physical qubit 3 after the CZ chain"
+   }
+  },
+  {
+   "job_id": "d9l04c8ii2cc73egqna0",
+   "circuit": "GHZ(3) control",
+   "calibration_snapshot": "D",
+   "calibration_displayed": "7/29/26, 2:38 PM",
+   "physical_qubits": [
+    118,
+    129,
+    128
+   ],
+   "measure_map": {
+    "meas[0]": 118,
+    "meas[1]": 129,
+    "meas[2]": 128
+   },
+   "transpiled_gates": {
+    "sx": {
+     "118": 1,
+     "129": 2,
+     "128": 2
+    },
+    "cz": [
+     "118_129",
+     "129_128"
+    ]
+   }
+  }
+ ]
+}
