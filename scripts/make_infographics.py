@@ -3,10 +3,10 @@ tables do not:
 
   figures/error_anatomy.png   where the shots go: for each GHZ(n) run, the fraction of
                               shots at Hamming distance 0, 1, 2, ... from the nearest
-                              ideal outcome, and WHICH bit position flips most often
+                              ideal outcome, and which qubit's bit flips most often
   figures/story.png           the argument in one picture: exact prediction -> naive
-                              model -> measurement -> the qubit-#1 hypothesis ->
-                              the control test -> what remains (decoherence), with
+                              model -> measurement -> one calibration entry -> the
+                              data that contradict it -> what remains, with
                               every number taken from data/hardware
 
 Usage: python scripts/make_infographics.py
@@ -40,8 +40,8 @@ def anatomia(rec):
         d = min(d0, d1); por_dist[d] += k
         if 0 < d < n / 2 or (d == n / 2 and n % 2 == 0):
             ideal = "0" * n if d0 <= d1 else "1" * n
-            for i, (a, b) in enumerate(zip(s, ideal)):
-                if a != b: por_bit[i] += k
+            for i in range(n):  # meas[i] is s[-1-i] (Qiskit bitstrings are little-endian)
+                if s[-1 - i] != ideal[-1 - i]: por_bit[i] += k
     return por_dist / tot, por_bit / tot
 
 
@@ -71,8 +71,9 @@ for r, col in zip(ghz[3:], [AZUL, NARANJA, ROJO, "#8e44ad"]):
     ax.plot(range(n), 100 * pb, "o-", ms=4, color=col, label="GHZ(%d)" % n)
 _, pb3 = anatomia(ghz[0]); ax.plot(range(3), 100 * pb3, "s--", ms=4, color=GRIS, label="GHZ(3), run 1")
 _, pbc = anatomia(ctrl); ax.plot(range(3), 100 * pbc, "D--", ms=4, color=VERDE, label="GHZ(3) control (qubits 118-129-128)")
-ax.set_xlabel("bit position in the measured string (0 = leftmost)"); ax.set_ylabel("% of shots with that bit flipped")
-ax.set_title("Which bit flips: the last measured qubits flip most (they wait longest); the control is flat and low", fontsize=9.5)
+ax.set_xlabel("classical bit meas[i] = physical qubit i (control: 118, 129, 128)"); ax.set_ylabel("% of shots with that bit flipped")
+q1max_flip = max(anatomia(r)[1][1] for r in ghz)
+ax.set_title("Which bit flips: qubit 1's bit in at most %.1f %% of shots\n(its published readout error: 23.4 %%)" % (100 * q1max_flip), fontsize=9)
 ax.legend(fontsize=7.5, frameon=False)
 fig.suptitle("Anatomy of the hardware error, from the raw counts (data/hardware)", fontsize=11)
 fig.tight_layout(); fig.savefig(os.path.join(OUT, "error_anatomy.png"), dpi=160); plt.close(fig)
@@ -82,6 +83,21 @@ m3 = np.mean([r["measured"]["P(0^n)+P(1^n)_float"] for r in ghz[:3]]); s3 = np.s
 naive3 = ghz[0]["naive_noise_model_prediction"]; mc = ctrl["measured"]["P(000)+P(111)_float"]; nc = ctrl["naive_noise_model_prediction"]
 low = [r for r in clu if r["touches_miscalibrated_qubit"]]; high = [r for r in clu if not r["touches_miscalibrated_qubit"]]
 t1 = min(ctrl["qubit_properties_published_by_IBM"]["T1_us"].values()); dur = ctrl["circuit_duration_us"]
+med3 = ghz[0]["naive_noise_model_prediction_qubit1_readout_at_chip_median"]; med7 = ghz[-1]["naive_noise_model_prediction_qubit1_readout_at_chip_median"]
+
+
+def uno_a_cero_qubit1(rec):
+    """Shots with every other bit 1 and qubit 1's bit 0, over shots with every other bit 1."""
+    n = rec["n_qubits"]; num = den = 0
+    for s, k in rec["counts"].items():
+        if all(s[-1 - b] == "1" for b in range(n) if b != 1):
+            den += k; num += k if s[-2] == "0" else 0
+    return num / den
+
+
+q1min = min(uno_a_cero_qubit1(r) for r in ghz); q1max = max(uno_a_cero_qubit1(r) for r in ghz)
+cotas = [r["readout_only_upper_bound_from_published_calibration"] for r in low]
+gaps = [r["measured"]["P(0^n)+P(1^n)_float"] - r["naive_noise_model_prediction_qubit1_readout_at_chip_median"] for r in ghz]
 
 fig, ax = plt.subplots(figsize=(11, 6.8)); ax.set_xlim(0, 100); ax.set_ylim(0, 108); ax.axis("off")
 
@@ -104,14 +120,14 @@ caja(35, 62, 30, 30, "2. Naive noise model",
      "Multiply IBM's published gate and\nreadout error rates for the qubits used.\nPredicts survival %.3f for GHZ(3)\n(0.70 for GHZ(7))." % naive3, GRIS)
 caja(69, 62, 30, 30, "3. Measurement (ibm_kingston)",
      "GHZ(3) ×3: %.3f ± %.3f\nGHZ(4…7): 0.931 → 0.883\n4096 shots each, 2026-07-29.\nThe naive model is ~0.20 too\npessimistic; not shot noise." % (m3, s3), AZUL)
-caja(1, 16, 30, 34, "4. Hypothesis: one bad qubit",
-     "Default placement used physical\nqubit #1: readout error 23.4 %%\n(chip median 0.9 %%).\nCluster-state test: the 3 stabilizers\ntouching #1 read %.2f, %.2f, %.2f;\nthe one that does not reads %.2f." % (low[0]["measured"]["<K>_float"], low[1]["measured"]["<K>_float"], low[2]["measured"]["<K>_float"], high[0]["measured"]["<K>_float"]), ROJO)
-caja(35, 16, 30, 34, "5. Control experiment (causal)",
-     "Same GHZ(3) circuit, transpiler forced\nonto low-error qubits 118-129-128\n(readout 0.29/0.34/0.42 %%).\nSurvival %.3f: leakage drops by\n%.2f points — real, but only about\na third of the excess." % (mc, 100 * (mc - m3)), VERDE)
+caja(1, 16, 30, 34, "4. One calibration entry",
+     "Every default-placement run used\nphysical qubit 1, published readout\nerror 23.4 %% (chip median 0.9 %%).\nThat factor alone is the gap: with\nqubit 1 at the median the model\ngives %.3f (GHZ(3)), %.3f (GHZ(7))." % (med3, med7), ROJO)
+caja(35, 16, 30, 34, "5. The data contradict it",
+     "Qubit 1's bit read 0 while the others\nread 1 in %.1f-%.1f %% of shots: at most\nthat, not the published 46 %%.\nCluster stabilizers touching qubit 1:\n%.2f, %.2f, %.2f measured, above the\n%.2f-%.2f that entry would allow." % (100 * q1min, 100 * q1max, low[0]["measured"]["<K>_float"], low[1]["measured"]["<K>_float"], low[2]["measured"]["<K>_float"], min(cotas), max(cotas)), VERDE)
 caja(69, 16, 30, 34, "6. What remains",
-     "On the good qubits the naive model\nnow predicts %.3f but measures %.3f:\nit flipped from pessimistic to\noptimistic. Missing piece: idle-time\ndecoherence over the %.1f µs circuit\n(T1 ≥ %.0f µs) — same order of magnitude." % (nc, mc, dur, t1), NARANJA)
+     "With that entry fixed, the model is\noptimistic in every run, by %.1f-%.1f\npoints; control (118-129-128): predicts\n%.3f, measures %.3f. Candidate: idle-\ntime decoherence over the %.1f µs\ncircuit (T1 ≥ %.0f µs), same order." % (-100 * max(gaps), -100 * min(gaps), nc, mc, dur, t1), NARANJA)
 flecha(31, 77, 35, 77); flecha(65, 77, 69, 77); flecha(84, 62, 16, 50, "why so far off?"); flecha(31, 33, 35, 33); flecha(65, 33, 69, 33)
-ax.text(33, 12.5, "test it", ha="center", fontsize=7.5, color=GRIS, style="italic"); ax.text(67, 12.5, "partial: what else?", ha="center", fontsize=7.5, color=GRIS, style="italic")
+ax.text(33, 12.5, "check it", ha="center", fontsize=7.5, color=GRIS, style="italic"); ax.text(67, 12.5, "fix it: what is left?", ha="center", fontsize=7.5, color=GRIS, style="italic")
 ax.text(50, 5, "Every number above is read from data/hardware/*.json (12 IBM Quantum jobs, raw counts with job IDs). "
         "Historical measurements: the device is recalibrated daily and these runs cannot be regenerated on demand.",
         ha="center", fontsize=8, color=GRIS, wrap=True)

@@ -1,5 +1,6 @@
 {
  "backend": "ibm_kingston",
+ "calibration": "calibration/ibm_kingston_2026-07-29.json",
  "circuit": "GHZ(3) control on low-error qubits",
  "circuit_duration_us": 6.836,
  "counts": {
@@ -26,6 +27,7 @@
  },
  "n_qubits": 3,
  "naive_noise_model_prediction": 0.9853,
+ "naive_noise_model_prediction_qubit1_readout_at_chip_median": 0.9853,
  "note": "raw counts as returned by the backend; historical, not reproducible on demand",
  "physical_qubits": [
   118,

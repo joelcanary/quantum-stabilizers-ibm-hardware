@@ -46,7 +46,9 @@ fig, ax = plt.subplots(figsize=(8.6, 3.8))
 ns = [r["n_qubits"] for r in ghz]; meas = [r["measured"]["P(0^n)+P(1^n)_float"] for r in ghz]; naive = [r["naive_noise_model_prediction"] for r in ghz]
 ax.axhline(1.0, color="black", lw=0.8, label="exact: P(0^n)+P(1^n) = 1")
 ax.plot(ns, meas, "o", color=AZUL, ms=6, label="measured on ibm_kingston, 4096 shots (2026-07-29)")
-ax.plot(ns, naive, "s", color=GRIS, ms=5, label="naive noise model from IBM's published error rates")
+ax.plot(ns, naive, "s", color=GRIS, ms=5, label="naive model from IBM's published error rates")
+naive_med = [r["naive_noise_model_prediction_qubit1_readout_at_chip_median"] for r in ghz]
+ax.plot(ns, naive_med, "s", mfc="none", color=GRIS, ms=6, label="same model, qubit 1's readout entry (23.4 %) at the chip median")
 ax.plot([3], [ctrl["measured"]["P(000)+P(111)_float"]], "D", color=VERDE, ms=7, label="control: GHZ(3) on low-error qubits %s" % ctrl["physical_qubits"])
 ax.plot([3], [ctrl["naive_noise_model_prediction"]], "s", color=VERDE, ms=5, alpha=0.6)
 for n, m in zip(ns, meas):
@@ -54,7 +56,7 @@ for n, m in zip(ns, meas):
         ax.annotate("%.3f" % m, (n, m), textcoords="offset points", xytext=(6, 4), fontsize=7, color=AZUL)
 ax.annotate("3 runs: 0.944, 0.941, 0.940", (3, 0.94), textcoords="offset points", xytext=(10, -12), fontsize=7, color=AZUL)
 ax.set_xticks(ns); ax.set_ylim(0.65, 1.02); ax.set_xlabel("n qubits"); ax.set_ylabel("survival of the GHZ support")
-ax.set_title("GHZ(n) on real hardware: the exact state predicts 1; the naive product-of-error-rates model is far too pessimistic")
+ax.set_title("GHZ(n) on real hardware: the naive model's 18-21 point gap is one published readout entry (qubit 1)", fontsize=10)
 ax.legend(fontsize=7.5, frameon=False, loc="center right")
 fig.tight_layout(); fig.savefig(os.path.join(OUT, "ghz_hardware.png"), dpi=160); plt.close(fig)
 
@@ -62,11 +64,14 @@ fig.tight_layout(); fig.savefig(os.path.join(OUT, "ghz_hardware.png"), dpi=160);
 fig, ax = plt.subplots(figsize=(8.6, 3.4))
 ks = [r["generator"] for r in clu]; ev = [r["measured"]["<K>_float"] for r in clu]; bad = [r["touches_miscalibrated_qubit"] for r in clu]
 ax.bar(ks, ev, color=[ROJO if b else AZUL for b in bad], width=0.6)
+cota = [r["readout_only_upper_bound_from_published_calibration"] for r in clu]
+ax.plot(ks, cota, "_", color="black", ms=28, mew=2, label="upper bound if the published readout errors held")
+ax.legend(fontsize=7.5, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.12))
 ax.axhline(1.0, color="black", lw=0.8)
 for k, v, b in zip(ks, ev, bad):
     ax.text(k, v + 0.01, "%.3f%s" % (v, "  (touches qubit #1)" if b else ""), ha="center", fontsize=8)
-ax.set_ylim(0.7, 1.05); ax.set_xticks(ks); ax.set_xticklabels(["K_%d" % k for k in ks]); ax.set_ylabel("measured <K_i>")
-ax.set_title("1D cluster state (n=4): each stabilizer generator has <K_i> = 1 exactly; on hardware the three touching the miscalibrated qubit #1 (readout error 23.4%) are the low ones")
+ax.set_ylim(0.4, 1.08); ax.set_xticks(ks); ax.set_xticklabels(["K_%d" % k for k in ks]); ax.set_ylabel("measured <K_i>")
+ax.set_title("1D cluster state (n=4), <K_i> = 1 exactly: generators touching qubit 1 beat the bound\nits published readout error (23.4 %) would impose", fontsize=9)
 fig.tight_layout(); fig.savefig(os.path.join(OUT, "cluster_hardware.png"), dpi=160); plt.close(fig)
 
 # 3. Exact entanglement entropies ---------------------------------------------
@@ -108,10 +113,10 @@ axs[0, 0].plot(range(1, N), ghz_S, "o-", color=AZUL); axs[0, 0].plot(range(1, N)
 axs[0, 0].set_title("exact entropies: GHZ (1 ebit), random Clifford, bound")
 axs[0, 1].bar(range(3), ds, color=AZUL, width=0.5); axs[0, 1].set_xticks(range(3)); axs[0, 1].set_xticklabels(["Steane", "5-qubit", "Shor"]); axs[0, 1].set_ylim(0, 4)
 axs[0, 1].set_title("exact code distance: d = 3, 3, 3")
-axs[1, 0].axhline(1, color="black", lw=0.8); axs[1, 0].plot(ns, meas, "o", color=AZUL); axs[1, 0].plot(ns, naive, "s", color=GRIS); axs[1, 0].plot([3], [ctrl["measured"]["P(000)+P(111)_float"]], "D", color=VERDE)
-axs[1, 0].set_ylim(0.65, 1.02); axs[1, 0].set_title("GHZ on ibm_kingston: measured (blue), naive model (grey), control (green)")
-axs[1, 1].bar(ks, ev, color=[ROJO if b else AZUL for b in bad], width=0.6); axs[1, 1].axhline(1, color="black", lw=0.8); axs[1, 1].set_ylim(0.7, 1.05)
-axs[1, 1].set_title("cluster-state stabilizers on hardware: red = touches qubit #1")
+axs[1, 0].axhline(1, color="black", lw=0.8); axs[1, 0].plot(ns, meas, "o", color=AZUL); axs[1, 0].plot(ns, naive, "s", color=GRIS); axs[1, 0].plot(ns, naive_med, "s", mfc="none", color=GRIS); axs[1, 0].plot([3], [ctrl["measured"]["P(000)+P(111)_float"]], "D", color=VERDE)
+axs[1, 0].set_ylim(0.65, 1.02); axs[1, 0].set_title("GHZ on ibm_kingston: measured (blue), naive model (grey; open = qubit 1 at median), control (green)", fontsize=8)
+axs[1, 1].bar(ks, ev, color=[ROJO if b else AZUL for b in bad], width=0.6); axs[1, 1].axhline(1, color="black", lw=0.8); axs[1, 1].plot(ks, cota, "_", color="black", ms=18, mew=2); axs[1, 1].set_ylim(0.4, 1.08)
+axs[1, 1].set_title("cluster-state stabilizers: red = touches qubit 1; bars = readout-only bound", fontsize=9)
 fig.suptitle("Exact stabilizer toolkit (GF(2), no floats) + 12 real IBM Quantum jobs, stored verbatim", fontsize=11)
 fig.tight_layout(); fig.savefig(os.path.join(OUT, "overview.png"), dpi=160); plt.close(fig)
 print("figures:", sorted(os.listdir(OUT)))

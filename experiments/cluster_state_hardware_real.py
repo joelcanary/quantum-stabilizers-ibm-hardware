@@ -41,20 +41,27 @@ cambia con el tiempo):
     fisico #1 con error de lectura publicado del 23.4% (vs mediana 0.9%
     en todo el chip).
 
-RESULTADO Y EL PATRON QUE EXPLICA (esto es el hallazgo, no un detalle):
+RESULTADO (revisado el 11-dic-2026 con la calibracion de cada job, ver
+data/hardware/calibration/ y experiments/recalibrated_analysis.py):
     K_0  soporte {0:X, 1:Z}        <K> = 0.8374  (exacto: 1.0000)
     K_1  soporte {0:Z, 1:X, 2:Z}   <K> = 0.8965  (exacto: 1.0000)
     K_2  soporte {1:Z, 2:X, 3:Z}   <K> = 0.9136  (exacto: 1.0000)
     K_3  soporte {2:Z, 3:X}        <K> = 0.9697  (exacto: 1.0000)
 
-    K_0, K_1 y K_2 involucran el qubit fisico #1 (el de 23.4% de error de
-    lectura). K_3 es el UNICO generador que NO lo toca -- y es, con
-    diferencia, el mas cercano al valor exacto. Esto corrobora, con un
-    experimento distinto (valores esperados de estabilizadores, no solo
-    conteo de bitstrings de GHZ), la misma conclusion de
-    ghz_hardware_real.py: un qubit fisico especifico con mal calibrado
-    domina el error observado, mas que el numero de qubits o puertas
-    involucradas en el generador.
+    Si cada bit medido se volteara con la probabilidad de lectura publicada
+    y nada mas fallara, <K> no podria pasar de prod(1 - 2e) sobre el
+    soporte: 0.50, 0.49, 0.52 para K_0, K_1, K_2 (los que tocan el qubit
+    #1) y 0.97 para K_3. Lo medido supera esa cota en 34-41 puntos en los
+    tres primeros: imposible si el 23.4% del qubit #1 hubiera sido cierto
+    durante los jobs. Es una segunda contradiccion, independiente de la
+    de GHZ, de esa entrada de la calibracion.
+
+    K_3 coincide casi exactamente con su cota de solo lectura. Los que
+    tocan el qubit #1 se alejan mas del valor exacto que K_3 (6-13 puntos
+    mas), pero K_0 y K_1 tambien tocan el qubit #0, y la diferencia es muy
+    inferior a lo que causaria el error de lectura publicado del qubit #1:
+    estos cuatro valores no senalan a un unico qubit. (La version anterior
+    de este texto decia que el qubit #1 "domina" el error; se retiro.)
 
 Reproducir la conexion (requiere qiskit-ibm-runtime y credenciales propias,
 NO incluidas aqui):
@@ -116,7 +123,7 @@ EXPERIMENTOS_REALES = [
     },
 ]
 
-QUBIT_FISICO_MALO = 1  # error de lectura publicado 23.4% ese dia
+QUBIT_FISICO_MALO = 1  # entrada de lectura publicada 23.4% ese dia, contradicha por los datos
 
 
 def expval_medido(experimento):

@@ -41,79 +41,59 @@ concretas):
     consistente con mas puertas CNOT/CZ y mas qubits medidos acumulando
     mas error.
 
-MODELO DE RUIDO INGENUO Y POR QUE FALLA (esto es el hallazgo interesante,
-no un detalle secundario): para cada circuito transpilado realmente
-enviado, se tomaron las tasas de error QUE IBM PUBLICA para cada puerta y
-medicion, en los qubits fisicos exactos usados (via backend.target,
-snapshot de calibracion de 2026-07-29), y se multiplicaron como si cada
-error fuera independiente y siempre volteara el bit medido:
+MODELO DE RUIDO INGENUO Y DE DONDE SALE SU HUECO (corregido el 11-dic-2026
+con la calibracion de cada job, ver data/hardware/calibration/ y
+experiments/recalibrated_analysis.py): para cada circuito transpilado
+realmente enviado se multiplican las tasas de error QUE IBM PUBLICA para
+cada puerta y lectura, en los qubits fisicos exactos usados, como si cada
+error volteara siempre el bit medido:
 
     n=3   predicho=0.7337   medido~0.94    diferencia ~+0.21
-    n=4   predicho=0.7286   medido=0.9307  diferencia ~+0.20
+    n=4   predicho=0.7287   medido=0.9307  diferencia ~+0.20
     n=5   predicho=0.7187   medido=0.9167  diferencia ~+0.20
     n=6   predicho=0.7104   medido=0.8896  diferencia ~+0.18
     n=7   predicho=0.7025   medido=0.8828  diferencia ~+0.18
 
-    El modelo ingenuo predice SIEMPRE peor supervivencia de la que se
-    observo -- una brecha sistematica de ~18-21 puntos, estable en las 7
-    corridas, no ruido aleatorio. Se descarto la explicacion facil
-    (mitigacion de errores aplicada por el servicio Runtime): las
-    opciones del job se mandaron vacias (sin twirling ni dynamical
-    decoupling activados). La explicacion mas probable, consistente con
-    fisica conocida: las tasas de error de "randomized benchmarking" que
-    publica IBM miden la infidelidad TOTAL de una puerta frente al ideal
-    (promediada sobre todos los tipos de error, incluyendo errores de
-    fase), no la probabilidad de que ESE error en particular voltee el
-    bit que se termina midiendo. El modelo ingenuo es, por tanto, un
-    limite pesimista, no un predictor realista.
+    (Antes se daba 0.7286 para n=4; con la calibracion mostrada por IBM
+    al empezar el job sale 0.72867.)
 
-    Dato adicional: el qubit fisico #1, usado en las 3 corridas de n=3,
-    tiene un error de lectura publicado del 23.4% -- frente a una mediana
-    del 0.9% en los 156 qubits del chip (8 qubits del chip completo
-    superan el 10%). Aun con ese qubit "malo" en el circuito, la fuga
-    real observada fue solo 5.6-6.0%, otra confirmacion de que el error
-    de lectura publicado no se traduce 1:1 en bit volteado.
+    Casi todo el hueco viene de UNA entrada de la calibracion: el qubit
+    fisico #1, usado en las 7 corridas, tenia publicado un error de lectura
+    del 23.4% (P(0|1) = 0.463), frente a una mediana del 0.9% en los 156
+    qubits. Ese factor (1 - 0.234 = 0.766) explica el hueco entero: con el
+    qubit #1 en la mediana del chip el modelo da 0.949 ... 0.909 y queda
+    0.5-3.0 puntos por ENCIMA de lo medido (optimista) en todas las
+    corridas.
 
-EXPERIMENTO DE CONTROL (causal, no solo correlacional): si el qubit #1
-malo explica la diferencia, evitarlo a proposito deberia mejorar la
-fidelidad medida. Se forzo el transpilador (initial_layout explicito) a
-usar una cadena distinta de qubits fisicos verificados de bajo error
-(118-129-128: lectura 0.29%/0.34%/0.42%, muy por debajo de la mediana del
-chip) para el mismo circuito GHZ(3), y se repitio la medicion:
+    Y esa entrada no describia el qubit durante los jobs: la fraccion de
+    tiros en que el bit del qubit #1 sale 0 mientras todos los demas salen
+    1 (cota superior de su error de lectura 1->0) fue 3.8-6.4%, no 46.3%.
+    En GHZ(3) el bit que mas discrepa ni siquiera es el del qubit #1 (bit
+    0: 2.5-2.9%; bit 1: 1.8-2.1%). No sabemos si la entrada salio de una
+    medicion de calibracion fallida o si el qubit cambio despues.
 
-    control (sin qubit malo)  job d9l04c8ii2cc73egqna0  leak=3.98%
-    baseline (con qubit malo) 3 corridas                leak medio=5.82%
+    La explicacion que habia antes aqui (que las tasas de benchmarking
+    cuentan errores de fase que no voltean el bit) era incorrecta y se
+    retiro. Las opciones del job se mandaron vacias (sin twirling ni
+    dynamical decoupling).
 
-    Mejora real de ~1.84 puntos (la desviacion estandar del baseline es
-    solo 0.20%, asi que esta diferencia no es ruido). PERO no es la caida
-    dramatica hacia ~0% que se veria si el qubit malo explicara TODA la
-    fuga: sigue habiendo ~4.0% de fuga incluso con los mejores qubits
-    disponibles. Conclusion honesta: el qubit malo es UNA causa real y
-    verificada (no solo correlacion), responsable de aproximadamente un
-    tercio de la fuga observada en las corridas originales -- el resto
-    (~4%, el "piso" que persiste incluso en el mejor caso) es ruido base
-    del circuito que no depende de un unico qubit defectuoso.
+EXPERIMENTO DE CONTROL: mismo circuito GHZ(3) forzado (initial_layout) a
+la cadena 118-129-128 (lectura publicada 0.29%/0.34%/0.42%):
 
-DE DONDE SALE EL PISO DEL ~4%: aplicando el MISMO modelo de ruido ingenuo
-de arriba (producto de tasas de error publicadas) al circuito de control
-(qubits 118,129,128), la prediccion es 0.9853 (fuga 1.47%) -- pero lo
-medido fue 0.9602 (fuga 3.98%). El modelo ingenuo aqui es DEMASIADO
-OPTIMISTA (al reves que con el qubit malo, donde era demasiado
-pesimista): el sesgo del modelo cambia de signo segun la calidad del
-qubit. Explicacion mas probable: el modelo ingenuo solo multiplica
-errores POR OPERACION (puerta, medicion); nunca modela la decoherencia
-acumulada mientras el qubit permanece "vivo" durante todo el circuito.
-Estimacion aproximada: sumando las duraciones publicadas de cada
-puerta/medicion del circuito real enviado (~6.84 microsegundos en serie)
-y dividiendo por el T1 mas corto de los tres qubits (qubit 128, T1=230us),
-sale una probabilidad de decoherencia de ~2.97% -- muy cercana al ~2.51%
-que separaba la prediccion ingenua (1.47%) de lo medido (3.98%). Esto es
-una ESTIMACION GRUESA (trata las duraciones como si fueran completamente
-en serie, cuando en la practica hay paralelismo real; usa T1 como proxy
-simple, no un modelo de canal cuantico riguroso), no una derivacion
-formal -- pero encaja lo bastante bien como para senalar la explicacion
-mas probable: el hueco que deja el modelo ingenuo optimista es,
-aproximadamente, la decoherencia que ese modelo nunca contempla.
+    control                  job d9l04c8ii2cc73egqna0  leak=3.98%
+    qubits 0-1-2, 3 corridas                           leak medio=5.82%
+
+    Mejora de ~1.84 puntos, mayor que la desviacion estandar del baseline
+    (0.20%). Pero NO aisla al qubit #1: el control cambia los tres qubits
+    y sus acopladores. Solo dice que otra cadena dio menos fuga ese dia.
+
+LO QUE FALTA AL MODELO CORREGIDO: con el qubit #1 en la mediana, el modelo
+es optimista en las 8 corridas, tambien en el control (predice 0.9853, se
+mide 0.9602: 2.51 puntos). Candidato obvio: decoherencia mientras los
+qubits esperan, que el modelo por operacion no contempla. Estimacion
+GRUESA para el control: ~6.84 us de puertas/medicion en serie entre el T1
+mas corto (qubit 128, 230 us) = ~2.97%, mismo orden que el hueco. No es un
+modelo de canal (hay paralelismo; T2 = 63.3 us puede importar mas).
 
 Reproducir la conexion (requiere qiskit-ibm-runtime y credenciales propias,
 NO incluidas aqui):
@@ -206,10 +186,9 @@ EXPERIMENTOS_REALES = [
 
 # Experimento de control: mismo circuito GHZ(3), pero forzando el
 # transpilador a una cadena de qubits fisicos de bajo error (118-129-128),
-# evitando a proposito el qubit #1 usado en EXPERIMENTOS_REALES. Separado
-# de la lista anterior porque usa fisicamente otros qubits -- no es parte
-# de la serie n=3..7, es la prueba causal de la hipotesis que esa serie
-# sugirio.
+# evitando el qubit #1 usado en EXPERIMENTOS_REALES. Separado de la lista
+# anterior porque usa fisicamente otros qubits. Cambia los tres qubits a la
+# vez, asi que no aisla el efecto de ninguno.
 EXPERIMENTO_CONTROL = {
     "n": 3, "job_id": "d9l04c8ii2cc73egqna0", "shots": 4096,
     "physical_qubits": [118, 129, 128],
@@ -220,8 +199,8 @@ EXPERIMENTO_CONTROL = {
 
 def mejora_del_control_vs_baseline():
     """(fuga_media_baseline, fuga_control, mejora) como floats. La mejora
-    es real (mayor que la desviacion estandar del baseline) pero parcial:
-    el qubit malo no explica toda la fuga, ver docstring del modulo."""
+    es mayor que la desviacion estandar del baseline, pero el control cambia
+    los tres qubits, asi que no se puede atribuir a uno, ver docstring."""
     fugas_base = [float(f) for f in leaks_por_n(3)]
     media_base = sum(fugas_base) / len(fugas_base)
     _, fuga_control = desviacion_de_la_prediccion_exacta(EXPERIMENTO_CONTROL)
@@ -256,9 +235,8 @@ def estimacion_gruesa_decoherencia():
 
 def hueco_del_modelo_ingenuo_en_el_control():
     """(fuga_predicha_ingenua, fuga_medida, hueco) para el circuito de
-    control. El signo del hueco aqui es OPUESTO al de la serie n=3..7:
-    ahi el modelo ingenuo subestimaba la supervivencia (era pesimista);
-    aqui la sobreestima (es optimista)."""
+    control. Aqui el modelo es optimista, igual que en la serie n=3..7 una
+    vez corregida la entrada de lectura del qubit #1."""
     _, fuga_medida = desviacion_de_la_prediccion_exacta(EXPERIMENTO_CONTROL)
     fuga_ingenua = 1 - PREDICCION_INGENUA_CONTROL
     return fuga_ingenua, float(fuga_medida), float(fuga_medida) - fuga_ingenua
@@ -266,14 +244,15 @@ def hueco_del_modelo_ingenuo_en_el_control():
 
 # Prediccion del modelo de ruido ingenuo (producto de 1-error sobre cada
 # puerta/medicion, con las tasas publicadas por IBM el 2026-07-29 para los
-# qubits fisicos exactos usados en cada job -- ver docstring del modulo
-# para la explicacion de por que este modelo subestima la supervivencia
-# real de forma sistematica).
+# qubits fisicos exactos usados en cada job). Reproducido desde
+# data/hardware/calibration/ por experiments/recalibrated_analysis.py; el
+# hueco con lo medido viene de la entrada de lectura del qubit #1, ver
+# docstring del modulo.
 PREDICCION_MODELO_INGENUO = {
     "d9kuc78ii2cc73egnv4g": 0.7337,
     "d9kukujhdfks73ck7g0g": 0.7337,
     "d9kul9bjf64c739iolog": 0.7337,
-    "d9kumsqbr2fc73e7tsvg": 0.7286,
+    "d9kumsqbr2fc73e7tsvg": 0.7287,
     "d9kuolabr2fc73e7tvf0": 0.7187,
     "d9kv0tibr2fc73e7udjg": 0.7104,
     "d9kv4ojjf64c739ipdgg": 0.7025,

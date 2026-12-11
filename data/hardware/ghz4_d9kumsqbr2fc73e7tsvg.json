@@ -1,5 +1,6 @@
 {
  "backend": "ibm_kingston",
+ "calibration": "calibration/ibm_kingston_2026-07-29.json",
  "circuit": "GHZ(4)",
  "counts": {
   "0000": 1901,
@@ -30,7 +31,8 @@
   "leak": 0.0693359375
  },
  "n_qubits": 4,
- "naive_noise_model_prediction": 0.7286,
+ "naive_noise_model_prediction": 0.7287,
+ "naive_noise_model_prediction_qubit1_readout_at_chip_median": 0.9428,
  "note": "raw counts as returned by the backend; historical, not reproducible on demand",
  "runtime": "Qiskit Runtime SamplerV2",
  "shots": 4096

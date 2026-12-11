@@ -1,6 +1,10 @@
 \documentclass[11pt]{article}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{hyperref}
+\hypersetup{pdfproducer={pdfTeX},pdfcreator={LaTeX}}
+\pdfsuppressptexinfo=-1
+\pdfinfoomitdate=1
+\pdftrailerid{}
 \usepackage{geometry}
 \geometry{margin=1in}
 
@@ -37,26 +41,19 @@ code), recovering their published distances exactly. As an illustration
 of the exact toolkit in use, we report an empirical scaling law for the
 depth at which entanglement saturates in a specific random-circuit
 model. Finally, since every result above concerns exact mathematics or
-exact simulation of noiseless Clifford circuits, we complement it with a
-small, honestly-labelled real-hardware comparison: the GHZ state on
-$3$--$7$ qubits, run on IBM Quantum superconducting hardware, measured
-against the exact noiseless prediction our formalism computes, together
-with a quantitative check against a naive noise model built from the
-device's own published calibration data --- which the data
-systematically contradicts by 18--21 percentage points, a discrepancy we
-report along with our best physical explanation for it. A second,
-independent hardware experiment measures the cluster state's own
-stabilizer generators directly, and identifies a single miscalibrated
-physical qubit as correlated with elevated error; a follow-up control
-experiment, forcing the circuit onto verified low-error qubits instead,
-confirms the effect is causal but partial (leakage drops by $1.84$
-percentage points, roughly a third of the excess) rather than the whole
-explanation, which we report at its true, unexaggerated size. Applying
-the naive noise model to the control circuit itself reverses its bias
-(now optimistic rather than pessimistic) by an amount consistent, to
-order of magnitude, with ordinary decoherence over the circuit's
-execution time --- a physical effect the naive model was never built to
-capture.
+exact simulation of noiseless Clifford circuits, we add a small, dated
+real-hardware comparison: GHZ states on $3$--$7$ qubits and the four
+stabilizer generators of a $4$-qubit cluster state, run on IBM Quantum
+superconducting hardware and measured against the exact noiseless
+prediction. A naive noise model built from the device's published
+calibration underestimates the observed GHZ survival by $18$--$21$
+percentage points. Almost all of that gap comes from one calibration
+entry, a published readout error of $23.4\%$ on one physical qubit,
+which our data contradict: the observed $1\to0$ error on that qubit's
+bit was at most $3.8$--$6.4\%$, and the cluster-state measurements
+exceed the bound that entry would impose by more than $30$ points. With
+that single entry replaced by the chip median, the same model is mildly
+optimistic, by $0.5$--$3.0$ points, in every run.
 \end{abstract}
 
 \noindent \textbf{MSC codes:} 81P45, 81P70, 94B05, 68Q12.
@@ -276,124 +273,114 @@ standard deviation $0.20\%$), indicating the hardware's error rate on
 this specific circuit was stable across separate job submissions, not
 merely noisy from run to run. Across $n = 3,\ldots,7$, the leakage
 increases monotonically ($5.8\% \to 6.9\% \to 8.3\% \to 11.0\% \to
-11.7\%$), consistent with the expectation that a longer CNOT chain and
-more measured qubits accumulate more gate and readout error --- but we
+11.7\%$), consistent with the expectation that a longer chain of two-qubit
+gates and more measured qubits accumulate more gate and readout error --- but we
 report this as a qualitative, seven-data-point observation, not a fitted
 noise model.
 
-\subsection{A quantitative check: does a naive error model predict this?}
+\subsection{A quantitative check: does a naive error model predict this?}\label{sec:naive}
 
 The qualitative trend above invites an obvious quantitative question:
 does simply multiplying IBM's own published per-gate and per-measurement
 error rates, for the exact physical qubits each transpiled circuit
-actually used, predict the observed leakage? We pulled
-\texttt{ibm\_kingston}'s calibration data (via \texttt{backend.target})
-on the same day the circuits ran, and computed, for each job,
+actually used, predict the observed leakage? For each job we took the
+calibration that IBM displays for it ``at job execution start'' and the
+transpiled circuit that was actually executed, and computed
 \[
   P_{\text{naive}} \;=\; \prod_{\text{gate/measurement } g \text{ used}}
   \bigl(1 - \varepsilon_g\bigr),
 \]
-where each $\varepsilon_g$ is IBM's own published error rate for that
-specific gate on those specific physical qubits (a standard first-order
-circuit-fidelity estimate, not a fitted model).
+where each $\varepsilon_g$ is IBM's published error rate for that
+specific gate or readout on those specific physical qubits (a standard
+first-order circuit-fidelity estimate, not a fitted model). The
+calibration and the layout of every job are recorded in the accompanying
+repository. All seven GHZ circuits ran on physical qubits $0,\ldots,n-1$,
+with logical qubit $i$ on physical qubit $i$.
 
 \begin{center}
-\begin{tabular}{lccc}
-$n$ & Job ID & $P_{\text{naive}}$ predicted & $P(0^n)+P(1^n)$ measured \\
+\begin{tabular}{lcccc}
+$n$ & Job ID & $P_{\text{naive}}$ & $P_{\text{naive}}$, qubit $1$ at median & measured \\
 \hline
-3 (run 1) & \texttt{d9kuc78ii2cc73egnv4g} & 0.7337 & 0.9441 \\
-3 (run 2) & \texttt{d9kukujhdfks73ck7g0g} & 0.7337 & 0.9412 \\
-3 (run 3) & \texttt{d9kul9bjf64c739iolog} & 0.7337 & 0.9402 \\
-4 & \texttt{d9kumsqbr2fc73e7tsvg} & 0.7286 & 0.9307 \\
-5 & \texttt{d9kuolabr2fc73e7tvf0} & 0.7187 & 0.9167 \\
-6 & \texttt{d9kv0tibr2fc73e7udjg} & 0.7104 & 0.8896 \\
-7 & \texttt{d9kv4ojjf64c739ipdgg} & 0.7025 & 0.8828 \\
+3 (run 1) & \texttt{d9kuc78ii2cc73egnv4g} & 0.7337 & 0.9493 & 0.9441 \\
+3 (run 2) & \texttt{d9kukujhdfks73ck7g0g} & 0.7337 & 0.9493 & 0.9412 \\
+3 (run 3) & \texttt{d9kul9bjf64c739iolog} & 0.7337 & 0.9493 & 0.9402 \\
+4 & \texttt{d9kumsqbr2fc73e7tsvg} & 0.7287 & 0.9428 & 0.9307 \\
+5 & \texttt{d9kuolabr2fc73e7tvf0} & 0.7187 & 0.9299 & 0.9167 \\
+6 & \texttt{d9kv0tibr2fc73e7udjg} & 0.7104 & 0.9192 & 0.8896 \\
+7 & \texttt{d9kv4ojjf64c739ipdgg} & 0.7025 & 0.9089 & 0.8828 \\
 \end{tabular}
 \end{center}
 
-The naive model \emph{underestimates} survival in all seven runs, by a
-systematic $18$--$21$ percentage points --- not scattered error, the same
-direction and a similar size every time. We checked, and ruled out, the
-easy explanation: the Runtime job options were submitted empty, and
-\texttt{SamplerV2}'s twirling and dynamical-decoupling options default to
-disabled, so no hidden error mitigation was applied. The more likely
-explanation is a known property of the underlying calibration data
-itself: randomized-benchmarking error rates measure a gate's total
-average infidelity against the ideal unitary, over \emph{all} error
-types (including phase errors), not specifically the probability that a
-given error flips the bit ultimately read out in a computational-basis
-measurement. Since GHZ preparation is dominated by two-qubit gates whose
-errors are often phase-type, a naive bit-flip-equivalent model built
-from these published rates is expected to be pessimistic --- which is
-exactly the direction of the discrepancy observed. We report this as a
-plausible explanation consistent with known physics, not as something we
-verified by a separate, independent measurement of phase- versus
-bit-flip-error content.
+The naive model \emph{underestimates} survival in all seven runs, by
+$18$--$21$ percentage points. The runtime options were submitted empty,
+and \texttt{SamplerV2}'s twirling and dynamical-decoupling options are
+off by default, so no error mitigation was applied by the service.
 
-One calibration detail is worth recording on its own: physical qubit
-$1$, used in all three GHZ(3) runs, had a published readout error of
-$23.4\%$ that day --- against a median of $0.9\%$ across
-\texttt{ibm\_kingston}'s $156$ qubits (eight qubits exceeded $10\%$).
-Despite including this outlier qubit, the three GHZ(3) runs still showed
-only $5.6$--$6.0\%$ total leakage, a further concrete illustration that a
-single large published error rate does not translate one-to-one into
-observed bit-flip probability in this kind of experiment.
+The gap has a single source. Physical qubit $1$, used in every one of
+these runs, had a published readout error of $23.4\%$ (with
+$P(\text{meas }0 \mid \text{prep }1) = 0.463$), against a median of
+$0.9\%$ over \texttt{ibm\_kingston}'s $156$ qubits; eight qubits exceeded
+$10\%$. The same entry was displayed for every job that day. That one
+factor, $1 - 0.234 = 0.766$, accounts for the whole gap: replacing it by
+the chip median (the fourth column) brings the naive model to within
+$0.5$--$3.0$ points of the measurement, now on the optimistic side.
 
-\subsection{A causal test: avoiding the miscalibrated qubit}
+The data show that the entry did not describe the qubit while these jobs
+ran. In a GHZ state the bits agree, so the fraction of shots in which
+qubit $1$'s bit reads $0$ while all the others read $1$ bounds that
+bit's $1\to0$ readout error from above (gate errors that flip only that
+bit are counted too). This fraction was $75/1967$, $83/1953$ and
+$79/1989$ in the three GHZ(3) runs and from $77/1862$ to $117/1819$
+for $n=4,\ldots,7$, that is, $3.8$--$6.4\%$, against a published
+$46.3\%$. In the GHZ(3) runs, the bit of qubit $1$ was not even the one
+that disagreed most often with the other two: bit $0$ did, in
+$2.5$--$2.9\%$ of shots against $1.8$--$2.1\%$ for bit $1$. We cannot
+tell from our data whether the entry came from a failed calibration
+measurement or whether the qubit changed after it was measured; we can
+only say that it does not match what the qubit did during these jobs.
 
-The observation above is correlational: qubit $1$ was present, and the
-leakage was elevated. To test the claim directly rather than merely
-observe it, we repeated the GHZ(3) circuit with the transpiler's
-\texttt{initial\_layout} forced onto a different, independently verified
-low-error chain of physical qubits ($118$--$129$--$128$; readout errors
-$0.29\%$, $0.34\%$, $0.42\%$, all well below the chip median), explicitly
-avoiding qubit $1$. We confirmed the transpiler respected the requested
-layout before submitting.
+\subsection{A control run on different qubits}
+
+We repeated the GHZ(3) circuit with the transpiler's
+\texttt{initial\_layout} forced onto a different chain of physical qubits
+($118$--$129$--$128$; published readout errors $0.29\%$, $0.34\%$,
+$0.42\%$), which avoids qubit $1$. The transpiler respected the layout.
 
 \[
-  \text{control (no qubit }1\text{): leakage } 3.98\% \qquad\text{vs.}\qquad
-  \text{baseline (qubit }1\text{ included): mean } 5.82\%,\ \text{s.d. } 0.20\%.
+  \text{control: leakage } 3.98\% \qquad\text{vs.}\qquad
+  \text{qubits }0\text{--}1\text{--}2\text{: mean } 5.82\%,\ \text{s.d. } 0.20\%.
 \]
 
-The improvement ($1.84$ percentage points) is real --- roughly nine
-times the baseline's own run-to-run standard deviation, not noise --- but
-it is \emph{partial}, not the near-total elimination of leakage that
-would follow if the single qubit explained everything. Avoiding it
-accounts for roughly a third of the original leakage; a residual
-$\sim\!4\%$ leakage floor remains even on the best available qubits. We
-report the honest magnitude of the effect, not the more dramatic story a
-smaller number would have made: qubit miscalibration is a real, causally
-confirmed contributor, and not the whole explanation.
+The difference ($1.84$ percentage points, about nine times the run-to-run
+standard deviation of the three baseline runs) is larger than the
+run-to-run variation. It does not, however, isolate qubit $1$: the control
+changes all three qubits and the couplers between them, and, as noted
+above, qubit $1$ was not the dominant source of disagreement in the
+baseline. What the control shows is that a different chain of three
+qubits gave lower leakage on the same day; a test of qubit $1$ alone
+would need a layout that changes only that qubit.
 
-\subsection{Where does the residual floor come from?}
+\subsection{What the corrected model misses}
 
-Applying the same naive error-rate-multiplication model of
-Section~5.3 to the control circuit itself (physical qubits $118,129,128$)
-gives a striking reversal: the naive model predicts $98.53\%$ survival
-($1.47\%$ leakage) --- but the measured leakage was $3.98\%$. For the
-qubit-$1$ runs the naive model was too \emph{pessimistic}; here, on
-good-quality qubits, it is too \emph{optimistic}. The direction of the
-naive model's error flips with qubit quality, which is itself informative:
-the model has a blind spot that does not depend on which qubits are used.
+With qubit $1$'s readout entry replaced by the chip median, the naive
+model is optimistic in all eight runs, including the control: it predicts
+$0.5$--$3.0$ points more survival than was measured on qubits $0,\ldots,
+n-1$, and $2.51$ points more ($98.53\%$ against $96.02\%$) on qubits
+$118,129,128$. So the model leaves out something of that size in every
+run.
 
-That blind spot is idle-time decoherence. The naive model multiplies only
-\emph{per-operation} error rates; it never accounts for the fact that a
-qubit must remain coherent for the circuit's entire duration, not just
-during the instants a gate acts on it. A rough estimate: summing the
-published durations of every gate and measurement in the actually-submitted
-control circuit gives $6.84\,\mu\text{s}$ (treated as fully serial, an
-overestimate relative to real parallelism); dividing by the shortest
-$T_1$ among the three qubits ($T_1 = 230\,\mu\text{s}$ for physical qubit
-$128$) gives a decoherence-probability estimate of $2.97\%$ --- close to
-the $2.51$-point gap between the naive prediction and what was measured.
-This is a crude estimate, not a rigorous channel model (real parallelism
-would shorten the effective duration; $T_2$, not $T_1$, may be the more
-relevant timescale for a phase-sensitive entangled state, and physical
-qubit $128$'s published $T_2 = 63.3\,\mu\text{s}$ is markedly shorter
-than its $T_1$), but the order-of-magnitude agreement is consistent with
-a clear conclusion: the residual floor looks like ordinary decoherence
-during circuit execution, a physical effect the naive per-gate model was
-never built to capture, rather than an unexplained anomaly.
+An obvious candidate is decoherence while the qubits wait. The naive
+model multiplies only per-operation error rates; it does not account for
+a qubit having to stay coherent for the whole circuit. For the control
+circuit, summing the published durations of every gate and measurement
+gives $6.84\,\mu\text{s}$ (treated as fully serial, an overestimate);
+dividing by the shortest $T_1$ of the three qubits ($230\,\mu\text{s}$,
+qubit $128$) gives about $2.97\%$, the same order as the $2.51$-point
+gap. This is a crude estimate, not a channel model: parallelism would
+shorten the effective duration, and $T_2$ ($63.3\,\mu\text{s}$ for qubit
+$128$) may be the more relevant timescale for an entangled state. We
+offer it as a plausible order of magnitude, not as a measured
+decomposition.
 
 \subsection{What this does and does not show}
 
@@ -403,25 +390,21 @@ snapshot (job IDs above, executed 2026-07-29) of one specific device
 running one specific shallow circuit. Reproducing these exact percentages
 on a different day, or on different hardware, is not expected; the
 qubit-count trend is offered only as a plausible, physically unsurprising
-pattern, not a law. The control experiment is the one causal claim in
-this section, and even there we report a partial, bounded effect rather
-than overstate it as the full explanation. Likewise, the naive-model
-discrepancy above is a
-single, consistent seven-point observation with a physically plausible
-explanation, not a validated noise model of the device --- someone with
-access to the device's phase-error and bit-flip-error content separately
-could test the explanation directly, which we did not do here. What the
-experiment does establish is procedural:
-the same circuit-construction code already verified exactly in
-Section~2 runs unmodified on real hardware, and the exact, noiseless
-prediction this paper computes throughout is a meaningful, well-defined
-baseline against which real devices can be honestly measured.
+pattern, not a law. The one firm finding about the naive model is
+negative: its large gap came from one published calibration entry that
+the data contradict, not from a property of the model or of the circuit.
+What the experiment does establish is procedural: the same
+circuit-construction code already verified exactly in Section~2 runs
+unmodified on real hardware, and the exact, noiseless prediction this
+paper computes throughout is a well-defined baseline against which real
+devices can be measured --- including, as here, against their own
+published calibration.
 
 \section{Cluster-state stabilizers on real hardware}\label{sec:cluster-hardware}
 
 The GHZ comparison above tests only whether a computational-basis
 measurement lands on one of two ideal bitstrings. The cluster state
-studied in Section~4 offers a more direct test of the stabilizer
+studied in Section~2 offers a more direct test of the stabilizer
 structure this paper is built on: for the linear cluster state on qubits
 $0,\ldots,n-1$ (prepared by \texttt{cluster\_state\_1d(n)}), each qubit
 $i$ has an associated stabilizer generator
@@ -432,40 +415,44 @@ $i$ has an associated stabilizer generator
 \]
 and, by the definition of a stabilizer state, $\langle K_i \rangle = 1$
 \emph{exactly} for every $i$. We measured all $n=4$ generators on real
-hardware: rotate qubit $i$ into the $Z$ basis (an $H$ gate) before
-measuring every qubit in the computational basis, then estimate
-$\langle K_i\rangle$ as the shot-averaged product of $(-1)^{\text{bit}}$
-over the qubits in $K_i$'s support. Before spending real hardware time,
-we checked this circuit-and-analysis pipeline against a noiseless exact
-simulation (Qiskit's \texttt{Statevector}, both the analytic expectation
-value and shot-sampled counts): all four generators reproduced
-$\langle K_i\rangle = 1.0000$ exactly, confirming the measurement logic
-before it was trusted on hardware.
+hardware: an $H$ gate on qubit $i$ turns its $X$ measurement into a
+computational-basis one, every qubit is then measured in the
+computational basis, and $\langle K_i\rangle$ is the shot-averaged product
+of $(-1)^{\text{bit}}$ over the qubits in $K_i$'s support. Before spending
+real hardware time, we checked this circuit-and-analysis pipeline against
+a noiseless exact simulation (Qiskit's \texttt{Statevector}, both the
+analytic expectation value and shot-sampled counts): all four generators
+reproduced $\langle K_i\rangle = 1.0000$ exactly.
 
 \begin{center}
-\begin{tabular}{lccc}
-Generator & Support & $\langle K_i\rangle$ measured & Exact \\
+\begin{tabular}{lcccc}
+Generator & Support & measured & readout-only bound & Exact \\
 \hline
-$K_0$ & $X_0 Z_1$ & 0.8374 & 1 \\
-$K_1$ & $Z_0 X_1 Z_2$ & 0.8965 & 1 \\
-$K_2$ & $Z_1 X_2 Z_3$ & 0.9136 & 1 \\
-$K_3$ & $Z_2 X_3$ & 0.9697 & 1 \\
+$K_0$ & $X_0 Z_1$ & 0.8374 & 0.5011 & 1 \\
+$K_1$ & $Z_0 X_1 Z_2$ & 0.8965 & 0.4906 & 1 \\
+$K_2$ & $Z_1 X_2 Z_3$ & 0.9136 & 0.5157 & 1 \\
+$K_3$ & $Z_2 X_3$ & 0.9697 & 0.9699 & 1 \\
 \end{tabular}
 \end{center}
 
-(\texttt{ibm\_kingston}, $4096$ shots per generator, 2026-07-29; job IDs
-in the accompanying repository.) All four circuits were transpiled to the
-same physical qubits used in the GHZ(3) runs of Section~5 (logical qubit
-$i$ mapped to physical qubit $i$), including the same physical qubit $1$
-whose published readout error that day was $23.4\%$. Of the four
-generators, $K_0$, $K_1$, and $K_2$ all include physical qubit $1$ in
-their support; $K_3$ is the only one that does not --- and $K_3$ is, by a
-wide margin, the closest to the exact value. This is a second,
-independent piece of evidence for the same conclusion Section~5 reached
-by a different route (bit-flip statistics rather than stabilizer
-expectation values): a single miscalibrated physical qubit, not the
-number of qubits or gates in a generator, is the dominant factor in the
-observed deviation from the exact prediction.
+(\texttt{ibm\_kingston}, $4096$ shots per generator, 2026-07-29; job IDs,
+layout and calibration in the accompanying repository.) All four circuits
+ran on physical qubits $0$--$3$, logical qubit $i$ on physical qubit $i$,
+so $K_0$, $K_1$ and $K_2$ include the qubit $1$ of
+Section~\ref{sec:naive}. If each measured bit were flipped with the
+published probability $e$ (the mean of $P(0\mid1)$ and $P(1\mid0)$) and
+nothing else went wrong, $\langle K_i\rangle$ could not exceed
+$\prod(1-2e)$ over the support; that is the fourth column. For the three
+generators that include qubit $1$ the measured values exceed that bound
+by $34$--$41$ points, which is impossible if the published readout error
+of qubit $1$ held during these jobs. This is a second, independent
+contradiction of that calibration entry. $K_3$, which avoids qubits $0$
+and $1$, matches its readout-only bound almost exactly. The three
+generators that include qubit $1$ do deviate more from the exact value
+than $K_3$ does, by $6$--$13$ points, but $K_0$ and $K_1$ also include
+qubit $0$, and the deviation is far smaller than qubit $1$'s published
+readout error would cause; these four values do not single out one
+qubit.
 
 \section{Scope and limitations}
 
@@ -480,10 +467,10 @@ finding about a specific circuit model, with an unproven heuristic
 explanation, not a general result about entanglement growth in quantum
 circuits, and (d) two small, explicitly dated real-hardware comparisons
 (Sections~\ref{sec:hardware}--\ref{sec:cluster-hardware}) that are
-procedural and illustrative, not a noise-characterisation result --
-though the two independently point to the same qualitative conclusion,
-that individual qubit miscalibration dominates over circuit size in the
-regime we tested.
+procedural and illustrative, not a noise-characterisation result. Both
+comparisons show, independently, that one entry of the device's
+published calibration did not describe the device during our jobs, and
+that a naive model built on that entry is wrong for that reason.
 
 \begin{thebibliography}{99}
 

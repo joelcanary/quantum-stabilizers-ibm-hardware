@@ -1,5 +1,6 @@
 {
  "backend": "ibm_kingston",
+ "calibration": "calibration/ibm_kingston_2026-07-29.json",
  "circuit": "1D cluster state, n=4, stabilizer generator K_3 measured",
  "counts": {
   "0000": 506,
@@ -35,6 +36,7 @@
  },
  "n_qubits": 4,
  "note": "raw counts as returned by the backend; historical, not reproducible on demand",
+ "readout_only_upper_bound_from_published_calibration": 0.9699,
  "runtime": "Qiskit Runtime SamplerV2",
  "shots": 4096,
  "touches_miscalibrated_qubit": false
